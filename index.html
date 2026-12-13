@@ -4467,7 +4467,7 @@
 // =============================================================
 
 // URL do deploy (.../exec) do backend FPBAVALIA1.gs
-const API_URL = 'https://script.google.com/macros/s/AKfycbwaW7cRretF-ayaKIOzqPFFjdr5VjbcoA3dVOHEPRlxfbNeXZCRX24u2hmD6kC2lpKCKQ/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzPWPGhYE0lv2kZ5aZIH08hg7KZzZdJDOpmX-S8NLQgsa9CQO8Ke2OXc3feqHiRLzJd2w/exec';
 
 const CHAVE_SESSAO = 'fpbf_avalia_livro_v2_sessao_avaliador';
 const PORTAL_PERFIL = 'avaliador'; // 'admin' | 'avaliador'
@@ -4983,9 +4983,10 @@ function coletarNotasFormulario() {
     const n = Number(raw);
     if (!isNaN(n)) notas[input.dataset.criterio] = n;
   });
-  if (!inputs.length && STATE.detalhe) {
+  if (!Object.keys(notas).length && STATE.detalhe) {
     const r = lerRascunhoAvaliacao(STATE.detalhe.codigo) || {};
-    const base = (r.notas && typeof r.notas === 'object') ? r.notas : ((obterContextoDetalhe(STATE.detalhe).minhaAvaliacao && obterContextoDetalhe(STATE.detalhe).minhaAvaliacao.notas) || {});
+    const ctx = (typeof obterContextoDetalhe === 'function') ? obterContextoDetalhe(STATE.detalhe) : {};
+    const base = (r.notas && typeof r.notas === 'object' && Object.keys(r.notas).length) ? r.notas : ((ctx.minhaAvaliacao && ctx.minhaAvaliacao.notas) || {});
     Object.keys(base || {}).forEach(function (k) {
       if (base[k] !== '' && base[k] !== null && base[k] !== undefined && !isNaN(Number(base[k]))) notas[k] = Number(base[k]);
     });
@@ -6350,7 +6351,28 @@ async function salvarAvaliacaoUI(eixo, codigo) {
   const parecer = parecerAtualDetalhe();
 
   if (!status) return mostrarMensagem('msg-detalhe', 'erro', 'Selecione um resultado antes de continuar.');
-  if (!Object.keys(notas).length) return mostrarMensagem('msg-detalhe', 'erro', 'Nenhum critério configurado. A comissão precisa definir os critérios antes.');
+  if (!Object.keys(notas).length) {
+    const temCriterios = (STATE.criterios || []).length > 0;
+    if (temCriterios) {
+      // Tenta recuperar do rascunho/minha avaliação (caso os inputs não estejam no DOM na etapa 3)
+      const r = lerRascunhoAvaliacao(d.codigo) || {};
+      const base = (r.notas && typeof r.notas === 'object') ? r.notas : ((ctx.minhaAvaliacao && ctx.minhaAvaliacao.notas) || {});
+      Object.keys(base || {}).forEach(function (k) {
+        if (base[k] !== '' && base[k] !== null && base[k] !== undefined && !isNaN(Number(base[k]))) notas[k] = Number(base[k]);
+      });
+    }
+    if (!Object.keys(notas).length) {
+      const temCriterios2 = (STATE.criterios || []).length > 0;
+      if (!temCriterios2) {
+        return mostrarMensagem('msg-detalhe', 'erro', 'Nenhum critério configurado. A comissão precisa definir os critérios antes.');
+      }
+      if (ehComissao) {
+        // Comissão pode publicar sem notas (opcional), mas backend espera objeto; envia vazio.
+      } else {
+        return mostrarMensagem('msg-detalhe', 'erro', 'Preencha as notas dos critérios na etapa 1 antes de enviar a avaliação.');
+      }
+    }
+  }
   if ((status === 'Correção solicitada' || status === 'Reprovado') && !parecer) return mostrarMensagem('msg-detalhe', 'erro', 'Escreva um parecer antes de publicar este resultado.');
 
   // if this action will publish (avaliador mode), validate consequences/confirmation
