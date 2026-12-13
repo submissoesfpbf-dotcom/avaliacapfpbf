@@ -50,7 +50,7 @@
    ============================================================ */
 
 @layer tokens, base, components, layouts, utilities;
-      
+
 /* ============================================================
    1. TOKENS — uma única definição de :root
    ============================================================ */
@@ -3317,10 +3317,33 @@
   .workspace-divider { width:10px; min-width:10px; cursor:col-resize; background:linear-gradient(90deg, transparent 3px, var(--cor-areia-300) 3px, var(--cor-areia-300) 5px, transparent 5px); align-self:stretch; border:0; padding:0; margin:0; }
   .workspace-divider:hover, .workspace-divider:focus-visible, .workspace-divider.arrastando { background:linear-gradient(90deg, transparent 3px, var(--cor-vinho-400) 3px, var(--cor-vinho-400) 5px, transparent 5px); outline:none; }
   .workspace-side { padding:1rem 1rem 2rem; overflow:auto; background:var(--cor-areia-100); min-height:0; }
-  .workspace-tabs { display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:1rem; position:sticky; top:-1rem; background:var(--cor-areia-100); padding:0.25rem 0 0.65rem; z-index:1; }
-  .workspace-tab { min-height:38px; padding:0.5rem 0.85rem; border:1px solid transparent; border-radius:999px; background:transparent; color:var(--cor-texto-suave); font-size:var(--texto-sm); font-weight:600; cursor:pointer; }
-  .workspace-tab:hover { background:#fff; color:var(--cor-carvao-800); }
-  .workspace-tab.ativa { background:#fff; border-color:var(--cor-areia-300); color:var(--cor-vinho-700); box-shadow:var(--sombra-1); }
+  .workspace-tabs-shell { display:flex; align-items:stretch; justify-content:space-between; gap:0.75rem; margin-bottom:1rem; position:sticky; top:-1rem; background:var(--cor-areia-100); padding:0.25rem 0 0.65rem; z-index:1; flex-wrap:wrap; }
+  .workspace-tabs { display:flex; gap:0.5rem; margin-bottom:0; flex-wrap:wrap; }
+  .workspace-tabs-etapas { flex:1 1 420px; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0.6rem; }
+  .workspace-tab { min-height:44px; padding:0.55rem 0.9rem; border:1px solid var(--cor-areia-300); border-radius:12px; background:#fff; color:var(--cor-texto-suave); font-size:var(--texto-sm); font-weight:600; cursor:pointer; transition:background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao), color var(--dur-rapida) var(--ease-padrao), box-shadow var(--dur-rapida) var(--ease-padrao), transform var(--dur-rapida) var(--ease-padrao); }
+  .workspace-tab:hover { color:var(--cor-carvao-800); background:#f8f6f3; border-color:var(--cor-areia-400); transform:translateY(-1px); }
+  .workspace-tab:focus-visible, .doc-versao-btn:focus-visible, .stepper-btn:focus-visible, .preview-width-btn:focus-visible, .workspace-divider:focus-visible { outline:2px solid rgba(129,36,60,.28); outline-offset:2px; }
+  .workspace-tab.ativa { color:var(--cor-vinho-700); border-color:var(--cor-vinho-300); background:#fbf7f8; box-shadow:var(--sombra-1); }
+  .workspace-tab-step { display:flex; align-items:center; gap:0.7rem; text-align:left; min-height:58px; padding:0.7rem 0.85rem; }
+  .workspace-tab-num, .workspace-tab-check { width:28px; height:28px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; flex:0 0 28px; font-size:0.76rem; font-weight:800; background:var(--cor-areia-100); color:var(--cor-carvao-700); border:1px solid var(--cor-areia-300); }
+  .workspace-tab-check .icone { width:16px; height:16px; }
+  .workspace-tab-step.estado-concluida .workspace-tab-num,
+  .workspace-tab-step.estado-concluida .workspace-tab-check { background:#edf7f1; color:#1f7a45; border-color:#cfe6d8; }
+  .workspace-tab-step.estado-atual .workspace-tab-num,
+  .workspace-tab-step.estado-atual .workspace-tab-check { background:var(--cor-vinho-700); color:#fff; border-color:var(--cor-vinho-700); }
+  .workspace-tab-text { display:flex; flex-direction:column; min-width:0; }
+  .workspace-tab-kicker { font-size:0.62rem; line-height:1.2; letter-spacing:0.08em; text-transform:uppercase; color:var(--cor-texto-suave); }
+  .workspace-tab-label { font-size:0.86rem; line-height:1.25; color:inherit; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .workspace-tab-step.estado-pendente { background:#fcfcfb; }
+  .workspace-tabs-secundario { display:flex; align-items:stretch; flex:0 0 auto; }
+  .workspace-tab-historico { display:inline-flex; align-items:center; gap:0.5rem; min-width:132px; justify-content:center; background:#fcfcfb; }
+  .workspace-tab-historico .icone { width:16px; height:16px; }
+  .workspace-tab-historico.ativa { background:#f7f4f2; }
+  @media (max-width: 900px) {
+    .workspace-tabs-etapas { grid-template-columns:1fr; flex-basis:100%; }
+    .workspace-tabs-secundario { width:100%; }
+    .workspace-tab-historico { width:100%; justify-content:flex-start; }
+  }
   .workspace-tab:focus-visible, .doc-versao-btn:focus-visible, .stepper-btn:focus-visible, .preview-width-btn:focus-visible, .workspace-divider:focus-visible { outline:2px solid var(--cor-vinho-300); outline-offset:2px; }
   .painel-card { margin-bottom:1rem; padding:1rem 1rem; border:1px solid var(--cor-areia-300); border-radius:var(--raio-lg); background:#fff; box-shadow:var(--sombra-1); }
   .painel-card h3 { margin:0 0 0.9rem; font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--cor-carvao-700); }
@@ -4152,17 +4175,17 @@
         </div>
         <div class="barra-filtros library-filters">
           <div class="search-wrap"><svg class="icone icone-sm" aria-hidden="true" focusable="false"><use href="#i-busca"></use></svg><input type="text" id="filtro-busca" placeholder="Buscar capítulo, código ou autor..." aria-label="Buscar capítulos"></div>
-          <select id="filtro-eixo" aria-label="Filtrar por eixo"><option value="">Todos</option><option value="Capítulos">Capítulos</option></select>
+          <select id="filtro-eixo" aria-label="Filtrar por eixo"><option value="">Todos os eixos</option></select>
           <select id="filtro-modalidade" aria-label="Filtrar por modalidade"><option value="">Todas</option></select>
           <select id="filtro-status" aria-label="Filtrar por status">
             <option value="">Todos os estados</option>
             <option value="Recebido">Recebido</option>
             <option value="Em análise">Em análise</option>
-            <option value="Correção solicitada">Correção solicitada</option>
+            <option value="Correção solicitada">Aceito com Correções Obrigatórias</option>
             <option value="Reenviado">Reenviado</option>
-            <option value="Aprovado">Aprovado</option>
+            <option value="Aprovado">Aceito sem necessidade de correções</option>
             <option value="Aprovado com correções">Aprovado com correções</option>
-            <option value="Reprovado">Reprovado</option>
+            <option value="Reprovado">Rejeitado</option>
             <option value="Duplicado">Duplicado (ocultos)</option>
           </select>
         </div>
@@ -4194,7 +4217,7 @@
           <div class="guia-card">
             <h3>2. Estados do trabalho</h3>
             <div class="guia-status">
-              <span class="guia-chip">Recebido</span><span class="guia-chip">Em análise</span><span class="guia-chip">Correção solicitada</span><span class="guia-chip">Reenviado</span><span class="guia-chip">Aprovado</span><span class="guia-chip">Reprovado</span><span class="guia-chip">Duplicado</span>
+              <span class="guia-chip">Recebido</span><span class="guia-chip">Em análise</span><span class="guia-chip">Aceito com Correções Obrigatórias</span><span class="guia-chip">Reenviado</span><span class="guia-chip">Aceito sem necessidade de correções</span><span class="guia-chip">Rejeitado</span><span class="guia-chip">Duplicado</span>
             </div>
             <ul>
               <li><strong>Recebido:</strong> submissão registrada, ainda sem avaliação iniciada.</li>
@@ -4231,7 +4254,7 @@
 
           <div class="guia-card">
             <h3>5. Correção solicitada e reenvio</h3>
-            <p>Quando o resultado for <strong>Correção solicitada</strong>, o autor recebe as orientações e utiliza a aba de acompanhamento da submissão para enviar a nova versão.</p>
+            <p>Quando o resultado for <strong>Aceito com Correções Obrigatórias</strong>, o autor recebe as orientações e utiliza a aba de acompanhamento da submissão para enviar a nova versão.</p>
             <p>Quando a nova versão entrar no sistema, o trabalho ficará como <strong>Reenviado</strong>. Ao abrir novamente, confira o novo arquivo e verifique se as observações anteriores foram atendidas antes de definir o resultado seguinte.</p>
           </div>
 
@@ -4285,7 +4308,6 @@
           <div class="atribuicoes-toolbar">
             <select id="atrib-lote-eixo" aria-label="Eixo da atribuição em lote">
               <option value="">Selecione o eixo...</option>
-              <option value="Capítulos">Capítulos</option>
             </select>
             <select id="atrib-lote-avaliador" aria-label="Avaliador(a) que receberá os trabalhos" disabled><option value="">Selecione o eixo primeiro...</option></select>
             <button type="button" class="btn btn-secundario btn-auto" data-acao="selecionar-livres">Selecionar livres</button>
@@ -4323,9 +4345,10 @@
               </div>
               <div class="campo">
                 <label>Eixos do(a) avaliador(a)</label>
-                <div class="checkbox-grupo">
+                <div class="checkbox-grupo" id="usuario-eixos-grupo">
                   <label class="checkbox-item"><input type="checkbox" value="Capítulos" checked> Capítulos</label>
                 </div>
+                <p class="nota-ajuda" id="usuario-eixos-ajuda" style="margin-top:0.45rem">Selecione pelo menos 1 eixo para avaliadores. A comissão só poderá atribuir trabalhos de eixos habilitados.</p>
               </div>
             </div>
             <div class="espaco-topo-14">
@@ -4443,7 +4466,7 @@
 // =============================================================
 
 // URL do deploy (.../exec) do backend FPBAVALIA1.gs
-const API_URL = 'https://script.google.com/macros/s/AKfycbyb_FU3Y1n-hsAm2ajXFZZwPULu-jC9nq1eYvCox2ctuMX8YlBsxK-QJvWwfAJVteK_og/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwA44AYIwdajrPwqmyFXIR88WUyM4G_wH9BfZSAdRxXg6s-G8qP54XNhk4Gd7R2G8zE1A/exec';
 
 const CHAVE_SESSAO = 'fpbf_avalia_livro_v2_sessao_avaliador';
 const PORTAL_PERFIL = 'avaliador'; // 'admin' | 'avaliador'
@@ -4458,8 +4481,28 @@ const CORES_STATUS = {
   'Aprovado': 'success',
   'Aprovado com correções': 'success',
   'Reprovado': 'danger',
-  'Duplicado': 'danger'
+  'Duplicado': 'danger',
+  'Aceito sem necessidade de correções': 'success',
+  'Aceito com Correções Obrigatórias': 'warning',
+  'Aceito com correções obrigatórias': 'warning',
+  'Rejeitado': 'danger'
 };
+
+function normalizarStatusInterno(valor) {
+  const s = String(valor || '').trim();
+  if (s === 'Aceito sem necessidade de correções' || s === 'Aceito sem necessidade de correcoes') return 'Aprovado';
+  if (s === 'Aceito com Correções Obrigatórias' || s === 'Aceito com correções obrigatórias' || s === 'Aceito com Correcoes Obrigatorias' || s === 'Aceito com correcoes obrigatorias') return 'Correção solicitada';
+  if (s === 'Rejeitado') return 'Reprovado';
+  return s;
+}
+
+function rotuloStatus(valor) {
+  const s = normalizarStatusInterno(valor);
+  if (s === 'Aprovado') return 'Aceito sem necessidade de correções';
+  if (s === 'Correção solicitada') return 'Aceito com Correções Obrigatórias';
+  if (s === 'Reprovado') return 'Rejeitado';
+  return String(valor || '').trim();
+}
 
 // Fonte única de verdade do painel. Tudo o que a interface mostra vem daqui.
 const STATE = {
@@ -4468,6 +4511,8 @@ const STATE = {
   secaoAtual: 'submissoes',
   submissoes: [],
   totalGeral: 0,
+  eixos: [],
+  usuarioEmEdicao: null,
   criterios: [],
   criteriosDraft: [],
   criteriosSujos: false,
@@ -4817,8 +4862,10 @@ function normalizarBusca(valor) {
 }
 
 function badgeStatus(status) {
-  const texto = String(status || 'Sem status').trim() || 'Sem status';
-  const tom = CORES_STATUS[texto] || 'info';
+  const bruto = String(status || 'Sem status').trim() || 'Sem status';
+  const interno = normalizarStatusInterno(bruto);
+  const texto = rotuloStatus(bruto);
+  const tom = CORES_STATUS[interno] || CORES_STATUS[texto] || 'info';
   const icones = {
     'Recebido': 'caixa',
     'Em análise': 'relogio',
@@ -4829,7 +4876,7 @@ function badgeStatus(status) {
     'Reprovado': 'fechar',
     'Duplicado': 'copias'
   };
-  return '<span class="badge" data-tone="' + tom + '">' + icone(icones[texto] || 'info') + escapeHtml(texto) + '</span>';
+  return '<span class="badge" data-tone="' + escapeHtml(tom) + '" data-status="' + escapeHtml(interno) + '">' + icone(icones[interno] || icones[texto] || 'info') + ' ' + escapeHtml(texto) + '</span>';
 }
 
 function classeBadgeStatus(status) {
@@ -5065,16 +5112,17 @@ function aplicarRascunhoAoWorkspace(d) {
 // =============================================================
 
 function resumoStatus(status) {
+  const s = normalizarStatusInterno(status);
   const mapa = {
-    'Aprovado': 'O trabalho segue sem nenhuma alteração obrigatória.',
-    'Correção solicitada': 'O autor precisa ajustar e enviar nova versão; o trabalho volta para sua análise.',
-    'Reprovado': 'O trabalho não será aceito nesta edição.',
+    'Aprovado': 'Trabalho aceito sem necessidade de correções obrigatórias.',
+    'Correção solicitada': 'O trabalho foi aceito, mas o autor deverá realizar as correções obrigatórias e reenviar uma nova versão. Após o reenvio, o trabalho retornará para avaliação.',
+    'Reprovado': 'Trabalho rejeitado nesta edição.',
     'Duplicado': 'Registro administrativo: trabalho ocultado do fluxo normal.',
     'Recebido': 'Submissão recebida, aguardando andamento.',
     'Em análise': 'Submissão em avaliação.',
-    'Reenviado': 'Nova versão recebida; aguarda nova análise.'
+    'Reenviado': 'Nova versão recebida; aguarda conferência das correções.'
   };
-  return mapa[String(status || '').trim()] || 'Atualização de status da submissão.';
+  return mapa[s] || mapa[String(status || '').trim()] || 'Atualização de status da submissão.';
 }
 
 const TERMOS_PARECER_PEDIDO_AJUSTE = [
@@ -5112,13 +5160,13 @@ function detectarIncoerenciaParecer(status, parecer) {
   let mensagem = '';
   if (st === 'Aprovado' && termos.length && !temNegacao) {
     nivel = 'aviso';
-    mensagem = 'Você marcou <strong>Aprovado</strong>, mas o parecer parece pedir mudanças. "Aprovado" significa que o trabalho segue sem alterações obrigatórias. Se há ajustes necessários, escolha <strong>Correção solicitada</strong>.';
+    mensagem = 'Você marcou <strong>Aceito sem necessidade de correções</strong>, mas o parecer parece pedir mudanças. "Aprovado" significa que o trabalho segue sem alterações obrigatórias. Se há ajustes necessários, escolha <strong>Aceito com Correções Obrigatórias</strong>.';
   } else if (st === 'Aprovado' && termos.length && temNegacao) {
     nivel = 'suave';
-    mensagem = 'Você marcou <strong>Aprovado</strong>. O parecer menciona ajustes, mas também indica que não são obrigatórios. Confira se o texto deixa isso claro para o autor.';
+    mensagem = 'Você marcou <strong>Aceito sem necessidade de correções</strong>. O parecer menciona ajustes, mas também indica que não são obrigatórios. Confira se o texto deixa isso claro para o autor.';
   } else if (st === 'Aprovado' && mediaBaixa) {
     nivel = 'suave';
-    mensagem = 'Você marcou <strong>Aprovado</strong>, mas a média das notas está abaixo de 60% da escala. Isso pode ser intencional; apenas confirme se o resultado e o parecer estão coerentes.';
+    mensagem = 'Você marcou <strong>Aceito sem necessidade de correções</strong>, mas a média das notas está abaixo de 60% da escala. Isso pode ser intencional; apenas confirme se o resultado e o parecer estão coerentes.';
   } else if ((st === 'Correção solicitada' || st === 'Reprovado') && !String(parecer || '').trim()) {
     nivel = 'aviso';
     mensagem = 'Para <strong>' + escapeHtml(st) + '</strong>, o parecer é obrigatório para orientar o autor com clareza.';
@@ -5131,7 +5179,7 @@ function renderAlertaIncoerencia(alerta, contexto) {
   const classe = alerta.nivel === 'aviso' ? 'alerta-inline alerta-aviso' : (alerta.nivel === 'suave' ? 'alerta-inline alerta-suave' : 'alerta-inline alerta-info');
   const termos = alerta.termos && alerta.termos.length ? '<div class="termos-encontrados">Termos encontrados: ' + alerta.termos.map(function (t) { return '<span class="termo-achado">' + escapeHtml(t) + '</span>'; }).join(' ') + '</div>' : '';
   const acoes = (alerta.status === 'Aprovado' && alerta.termos && alerta.termos.length && !alerta.temNegacao)
-    ? '<div class="alerta-acoes"><button type="button" class="btn btn-secondary btn-sm" data-acao="mudar-correcao">Mudar para Correção solicitada</button><button type="button" class="btn btn-ghost btn-sm" data-acao="manter-aprovado">Manter Aprovado</button></div>'
+    ? '<div class="alerta-acoes"><button type="button" class="btn btn-secondary btn-sm" data-acao="mudar-correcao">Mudar para Aceito com Correções Obrigatórias</button><button type="button" class="btn btn-ghost btn-sm" data-acao="manter-aprovado">Manter aceito sem correções</button></div>'
     : '';
   return '<div class="' + classe + '" role="status" aria-live="polite">' + icone('alerta') + '<div><div>' + alerta.mensagem + '</div>' + termos + acoes + '</div></div>';
 }
@@ -5298,7 +5346,7 @@ function obterGuiaPasso(n, status) {
   if (n === 1) return { fazer: 'Atribua uma nota para cada critério. As notas não vêm pré-selecionadas.', proximo: 'Próximo: escolher o resultado e escrever o parecer.' };
   if (n === 2) return { fazer: 'Escolha o resultado e escreva o parecer que o autor vai receber (quando houver publicação).', proximo: 'Próximo: revisar a prévia real do e-mail e confirmar o envio.' };
   const s = String(status || '').trim();
-  const prox = (s === 'Aprovado' || s === 'Reprovado') ? 'Próximo: confirmar e concluir (resultado final).' : (s === 'Correção solicitada' ? 'Próximo: confirmar e solicitar nova versão ao autor.' : 'Próximo: revisar e confirmar a ação.');
+  const prox = (s === 'Aprovado' || s === 'Reprovado') ? 'confirmar e concluir (resultado final).' : (s === 'Correção solicitada' ? 'Próximo: confirmar e solicitar nova versão ao autor.' : 'Próximo: revisar e confirmar a ação.');
   return { fazer: 'Confira o resumo, leia a prévia do e-mail à esquerda e confirme o envio.', proximo: prox };
 }
 function montarCabecalhoFluxoAvaliacao(passoAtual, ctx, status) {
@@ -5389,9 +5437,9 @@ function montarStep2Avaliacao(d, ctx) {
   const statusAtual = String(r.status || (avaliacao && avaliacao.statusProposto) || d.status || '').trim();
   const parecerAtual = (r.parecer !== undefined ? r.parecer : ((avaliacao && avaliacao.parecerProposto) || d.parecer || ''));
   const opcoes = [
-    { v: 'Aprovado', t: 'Aprovado', desc: 'O que acontece: o trabalho segue sem alterações obrigatórias.', icone: 'check', tipo: 'tipo-aprovado' },
-    { v: 'Correção solicitada', t: 'Correção solicitada', desc: 'O que acontece: o autor precisará ajustar e reenviar; após o reenvio você avalia novamente.', icone: 'alerta', tipo: 'tipo-correcao' },
-    { v: 'Reprovado', t: 'Reprovado', desc: 'O que acontece: o trabalho não será aceito nesta edição.', icone: 'fechar', tipo: 'tipo-reprovado' }
+    { v: 'Aprovado', t: 'Aceito sem necessidade de correções', desc: 'O que acontece: o trabalho foi aceito e não necessita de alterações obrigatórias.', icone: 'check', tipo: 'tipo-aprovado' },
+    { v: 'Correção solicitada', t: 'Aceito com Correções Obrigatórias', desc: 'O que acontece: o trabalho foi aceito, mas o autor deverá realizar as correções solicitadas e reenviar uma nova versão. Após o reenvio, o trabalho retornará para avaliação.', icone: 'alerta', tipo: 'tipo-correcao' },
+    { v: 'Reprovado', t: 'Rejeitado', desc: 'O que acontece: o trabalho não será aceito nesta edição.', icone: 'fechar', tipo: 'tipo-reprovado' }
   ];
   const alerta = detectarIncoerenciaParecer(statusAtual, parecerAtual);
   const precisaParecer = (statusAtual === 'Correção solicitada' || statusAtual === 'Reprovado');
@@ -5533,7 +5581,7 @@ function montarComissaoTab(d, ctx) {
   const statusAtual = String(r.status || (avaliacao && avaliacao.statusProposto) || d.status || '').trim();
   const parecerAtual = (r.parecer !== undefined ? r.parecer : ((avaliacao && avaliacao.parecerProposto) || d.parecer || ''));
   const statusOptions = ['Correção solicitada', 'Aprovado', 'Reprovado', 'Duplicado', 'Recebido'].map(function (s) {
-    return '<option value="' + escapeHtml(s) + '"' + (statusAtual === s ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
+    return '<option value="' + escapeHtml(s) + '"' + (statusAtual === s ? ' selected' : '') + '>' + escapeHtml(rotuloStatus(s)) + '</option>';
   }).join('');
   const alerta = detectarIncoerenciaParecer(statusAtual, parecerAtual);
   const final = statusAtual === 'Aprovado' || statusAtual === 'Reprovado';
@@ -5576,9 +5624,9 @@ function montarComissaoTab(d, ctx) {
 
   // Etapa 2 comissão
   const opcoes = [
-    { v: 'Aprovado', t: 'Aprovado', desc: 'O que acontece: o trabalho segue sem alterações obrigatórias.', icone: 'check', tipo: 'tipo-aprovado' },
-    { v: 'Correção solicitada', t: 'Correção solicitada', desc: 'O que acontece: o autor precisará ajustar e reenviar; após o reenvio você avalia novamente.', icone: 'alerta', tipo: 'tipo-correcao' },
-    { v: 'Reprovado', t: 'Reprovado', desc: 'O que acontece: o trabalho não será aceito nesta edição.', icone: 'fechar', tipo: 'tipo-reprovado' },
+    { v: 'Aprovado', t: 'Aceito sem necessidade de correções', desc: 'O que acontece: o trabalho foi aceito e não necessita de alterações obrigatórias.', icone: 'check', tipo: 'tipo-aprovado' },
+    { v: 'Correção solicitada', t: 'Aceito com Correções Obrigatórias', desc: 'O que acontece: o trabalho foi aceito, mas o autor deverá realizar as correções solicitadas e reenviar uma nova versão. Após o reenvio, o trabalho retornará para avaliação.', icone: 'alerta', tipo: 'tipo-correcao' },
+    { v: 'Reprovado', t: 'Rejeitado', desc: 'O que acontece: o trabalho não será aceito nesta edição.', icone: 'fechar', tipo: 'tipo-reprovado' },
     { v: 'Duplicado', t: 'Duplicado', desc: 'Ação administrativa: marca como duplicado (sem e-mail ao autor).', icone: 'copiar', tipo: 'tipo-correcao' },
     { v: 'Recebido', t: 'Recebido', desc: 'Ação administrativa: volta/mantém como recebido (sem e-mail ao autor).', icone: 'info', tipo: 'tipo-correcao' }
   ];
@@ -5587,7 +5635,7 @@ function montarComissaoTab(d, ctx) {
   const rotuloParecer = precisaParecer ? 'Obrigatório para este resultado' : 'Opcional (recomendado)';
 
   const step2 = '<div class="step-pane ' + (STATE.workspace.passo === 2 ? 'ativa' : '') + '" data-passo="2">'
-    + '<div class="painel-card"><h3>2. Resultado e parecer</h3><p class="secao-subtitulo">Escolha o resultado. Para publicar ao autor, selecione Aprovado, Correção solicitada ou Reprovado.</p>'
+    + '<div class="painel-card"><h3>2. Resultado e parecer</h3><p class="secao-subtitulo">Escolha o resultado. Para publicar ao autor, selecione um resultado publicável (Aceito sem necessidade de correções, Aceito com Correções Obrigatórias ou Rejeitado).</p>'
     + '<div class="campo"><label for="select-status">Resultado</label><select id="select-status" class="campo-select" data-acao="mudar-status-select">' + statusOptions + '</select><div class="campo-ajuda">Duplicado/Recebido são ações administrativas (não enviam e-mail ao autor).</div></div>'
     + '<div id="alerta-incoerencia">' + renderAlertaIncoerencia(alerta2) + '</div>'
     + '<div class="campo espaco-topo-12"><div class="parecer-cabecalho"><label for="textarea-parecer" class="rotulo-campo">Parecer para o autor</label><span id="parecer-obrigatorio" class="parecer-status ' + (precisaParecer ? 'obrigatorio' : '') + '">' + escapeHtml(rotuloParecer) + '</span></div>'
@@ -5720,21 +5768,43 @@ function montarWorkspaceTop(d, ctx) {
 }
 
 function montarWorkspaceLado(d, ctx) {
-  const abas = [
-    { id: 'resumo', label: 'Resumo' },
-    { id: 'modelo', label: 'Modelo' },
-    { id: 'avaliacao', label: ctx.ehComissao ? 'Avaliação / publicação' : 'Avaliar' },
-    { id: 'historico', label: 'Histórico' }
+  const etapas = [
+    { id: 'resumo', label: 'Resumo', passo: 1 },
+    { id: 'modelo', label: 'Modelo', passo: 2 },
+    { id: 'avaliacao', label: ctx.ehComissao ? 'Avaliação' : 'Avaliar', passo: 3 }
   ];
-  let sideHtml = '<div class="workspace-tabs" role="tablist" aria-label="Seções da avaliação">'
-    + abas.map(function (a) {
-      const ativa = STATE.workspace.aba === a.id;
-      return '<button type="button" role="tab" class="workspace-tab ' + (ativa ? 'ativa' : '') + '" aria-selected="' + (ativa ? 'true' : 'false') + '" data-acao="aba-workspace" data-aba="' + escapeHtml(a.id) + '">' + escapeHtml(a.label) + '</button>';
-    }).join('') + '</div>';
+  const ordem = ['resumo', 'modelo', 'avaliacao', 'historico'];
+  const abaAtual = ordem.indexOf(STATE.workspace.aba) >= 0 ? STATE.workspace.aba : 'resumo';
+  const idxAtual = Math.max(0, ordem.indexOf(abaAtual));
+
+  function estadoAba(id) {
+    const idx = ordem.indexOf(id);
+    if (id === abaAtual) return 'atual';
+    if (idx > -1 && idx < idxAtual && id !== 'historico') return 'concluida';
+    return 'pendente';
+  }
+
+  let sideHtml = '<div class="workspace-tabs-shell">'
+    + '<div class="workspace-tabs workspace-tabs-etapas" role="tablist" aria-label="Etapas da avaliação">'
+    + etapas.map(function (a) {
+      const estado = estadoAba(a.id);
+      const ativa = abaAtual === a.id;
+      const ic = estado === 'concluida' ? '<span class="workspace-tab-check" aria-hidden="true">' + icone('checkCirculo') + '</span>' : '<span class="workspace-tab-num" aria-hidden="true">' + a.passo + '</span>';
+      return '<button type="button" role="tab" class="workspace-tab workspace-tab-step ' + (ativa ? 'ativa' : '') + ' estado-' + estado + '" aria-selected="' + (ativa ? 'true' : 'false') + '" aria-current="' + (ativa ? 'step' : 'false') + '" data-acao="aba-workspace" data-aba="' + escapeHtml(a.id) + '">'
+        + ic
+        + '<span class="workspace-tab-text"><span class="workspace-tab-kicker">Etapa ' + a.passo + '</span><span class="workspace-tab-label">' + escapeHtml(a.label) + '</span></span>'
+        + '</button>';
+    }).join('')
+    + '</div>'
+    + '<div class="workspace-tabs-secundario">'
+    +   '<button type="button" role="tab" class="workspace-tab workspace-tab-historico ' + (abaAtual === 'historico' ? 'ativa' : '') + '" aria-selected="' + (abaAtual === 'historico' ? 'true' : 'false') + '" data-acao="aba-workspace" data-aba="historico">' + icone('relogio') + '<span class="workspace-tab-label">Histórico</span></button>'
+    + '</div>'
+    + '</div>';
+
   let conteudo = '';
-  if (STATE.workspace.aba === 'modelo') conteudo = montarModeloTab();
-  else if (STATE.workspace.aba === 'avaliacao') conteudo = montarAvaliacaoTab(d, ctx);
-  else if (STATE.workspace.aba === 'historico') conteudo = montarHistoricoTab(d, ctx);
+  if (abaAtual === 'modelo') conteudo = montarModeloTab();
+  else if (abaAtual === 'avaliacao') conteudo = montarAvaliacaoTab(d, ctx);
+  else if (abaAtual === 'historico') conteudo = montarHistoricoTab(d, ctx);
   else conteudo = montarResumoTab(d, ctx);
   sideHtml += '<div class="workspace-tabconteudo" id="workspace-tabconteudo">' + conteudo + '</div>';
   return sideHtml;
@@ -6786,6 +6856,7 @@ function aplicarPacote(pacote) {
   if (Array.isArray(pacote.submissoes)) STATE.submissoes = pacote.submissoes;
   if (typeof pacote.totalGeral === 'number') STATE.totalGeral = pacote.totalGeral;
   if (Array.isArray(pacote.criterios)) { STATE.criterios = pacote.criterios; }
+  if (Array.isArray(pacote.eixos)) { STATE.eixos = pacote.eixos; }
   if (Array.isArray(pacote.usuarios)) STATE.usuarios = pacote.usuarios;
   if (pacote.config) STATE.config = pacote.config;
   if (pacote.fluxo) STATE.fluxo = normalizarFluxo(pacote.fluxo);
@@ -6959,7 +7030,13 @@ function atualizarOpcoesFiltros() {
   const status = Array.from(new Set((STATE.submissoes || []).map(function (s) { return String(s.status || '').trim(); }).filter(Boolean))).sort();
   preencher('filtro-eixo', eixos, 'Todos os eixos');
   preencher('filtro-modalidade', modalidades, 'Todas as modalidades');
-  preencher('filtro-status', status, 'Todos os status');
+  const filtroStatusEl = $('filtro-status');
+  if (filtroStatusEl) {
+    const atual = filtroStatusEl.value || '';
+    filtroStatusEl.innerHTML = '<option value="">Todos os status</option>' + status.map(function (s) {
+      return '<option value="' + escapeHtml(s) + '"' + (atual === s ? ' selected' : '') + '>' + escapeHtml(rotuloStatus(s)) + '</option>';
+    }).join('');
+  }
 }
 
 function renderizarSubmissoes(lista) {
@@ -6976,8 +7053,8 @@ function renderizarSubmissoes(lista) {
     const itens = [
       { label: 'Total', valor: total },
       { label: 'Em análise', valor: (porStatus['Em análise'] || 0) + (porStatus['Reenviado'] || 0) },
-      { label: 'Aprovados', valor: porStatus['Aprovado'] || 0 },
-      { label: 'Correção', valor: porStatus['Correção solicitada'] || 0 }
+      { label: 'Aceitos', valor: (porStatus['Aprovado'] || 0) + (porStatus['Aceito sem necessidade de correções'] || 0) },
+      { label: 'Correção', valor: (porStatus['Correção solicitada'] || 0) + (porStatus['Aceito com Correções Obrigatórias'] || 0) + (porStatus['Aceito com correções obrigatórias'] || 0) }
     ];
     stats.innerHTML = itens.map(function (it) {
       return '<div class="stat-card"><div class="stat-numero">' + escapeHtml(String(it.valor)) + '</div><div class="stat-rotulo">' + escapeHtml(it.label) + '</div></div>';
@@ -6996,7 +7073,7 @@ function renderizarSubmissoes(lista) {
   tbody.innerHTML = lista.map(function (s, idx) {
     const codigoReal = String(s.codigo || '');
     const code = escapeHtml(codigoReal);
-    const codeLabel = escapeHtml(textoAmigavel(codigoReal) || ('Capítulo ' + (idx + 1)));
+    const eixoLabel = escapeHtml(String(s.eixo || '').trim() || 'Eixo não informado');
     const title = escapeHtml(s.titulo || '');
     const autoresArr = Array.isArray(s.autores) ? s.autores : [];
     const authors = escapeHtml(autoresArr.join(', '));
@@ -7006,8 +7083,8 @@ function renderizarSubmissoes(lista) {
     const meta = ehComissao ? (assigned || 'Aguardando atribuição') : 'Avaliação editorial';
     const status = badgeStatus(s.status || 'Recebido');
     const atualizacao = escapeHtml(s.dataParecer || s.dataV2 || s.dataEnvio || '');
-    return '<button class="chapter-card" type="button" data-acao="abrir-detalhe" data-eixo="' + escapeHtml(s.eixo || '') + '" data-codigo="' + code + '" aria-label="Abrir capítulo ' + codeLabel + '">' +
-      '<div class="chapter-card-head"><span class="chapter-number">' + codeLabel + '</span><span class="chapter-open" aria-hidden="true">' + icone('proximo') + '</span></div>' +
+    return '<button class="chapter-card" type="button" data-acao="abrir-detalhe" data-eixo="' + escapeHtml(s.eixo || '') + '" data-codigo="' + code + '" aria-label="Abrir trabalho do eixo ' + eixoLabel + '">' +
+      '<div class="chapter-card-head"><span class="chapter-number">' + eixoLabel + '</span><span class="chapter-open" aria-hidden="true">' + icone('proximo') + '</span></div>' +
       '<div class="chapter-body"><div class="chapter-type"><span class="chapter-type-dot"></span> CAPÍTULO CIENTÍFICO</div>' +
         '<h3>' + title + '</h3><p class="chapter-authors">' + (authors || 'Autoria não informada') + '</p></div>' +
       '<div class="chapter-divider"></div>' +
@@ -7468,8 +7545,37 @@ function reposicionarTourAvaliador() {
 }
 
 
+function obterEixosProjeto() {
+  const deEstado = Array.isArray(STATE.eixos) ? STATE.eixos.map(function (e) { return String(e || '').trim(); }).filter(Boolean) : [];
+  if (deEstado.length) return Array.from(new Set(deEstado));
+  const deSubmissoes = (STATE.submissoes || []).map(function (s) { return String(s.eixo || '').trim(); }).filter(Boolean);
+  return Array.from(new Set(deSubmissoes)).sort();
+}
+
+function preencherEixosUI() {
+  const eixos = obterEixosProjeto();
+  const selLote = $('atrib-lote-eixo');
+  if (selLote) {
+    const atual = selLote.value || '';
+    selLote.innerHTML = '<option value="">Selecione o eixo...</option>' + eixos.map(function (e) {
+      return '<option value="' + escapeHtml(e) + '"' + (atual === e ? ' selected' : '') + '>' + escapeHtml(e) + '</option>';
+    }).join('');
+  }
+  const grupo = $('usuario-eixos-grupo');
+  if (grupo) {
+    const marcados = Array.prototype.map.call(grupo.querySelectorAll('input[type="checkbox"]:checked'), function (c) { return c.value; });
+    grupo.innerHTML = eixos.map(function (e) {
+      const checked = marcados.indexOf(e) !== -1 ? ' checked' : '';
+      return '<label class="checkbox-item"><input type="checkbox" value="' + escapeHtml(e) + '"' + checked + '> ' + escapeHtml(e) + '</label>';
+    }).join('') || '<p class="nota-ajuda">Nenhum eixo temático configurado no sistema.</p>';
+  }
+  const ajuda = $('usuario-eixos-ajuda');
+  if (ajuda) ajuda.style.display = eixos.length ? '' : 'none';
+}
+
 function renderizarAtribuicoes() {
   if (!STATE.usuario || STATE.usuario.papel !== 'Comissão') return;
+  preencherEixosUI();
   atualizarFiltroAvaliadoresPorEixo(true);
 }
 
@@ -7489,8 +7595,9 @@ function renderizarResumoAvaliadorUI(avaliador) {
   const extras = Object.keys(stats.estados).filter(function (s) { return ordem.indexOf(s) === -1; });
   const estados = ordem.concat(extras);
 
+  const eixosAvaliador = normalizarEixosAvaliador(avaliador.eixos);
   box.innerHTML = '<div class="resumo-titulo">Carga atual de ' + escapeHtml(avaliador.nome) +
-    ' <span class="resumo-sub">(todos os eixos)</span></div>' +
+    ' <span class="resumo-sub">(eixos cadastrados: ' + escapeHtml(eixosAvaliador.join(', ') || 'nenhum') + ')</span></div>' +
     '<div class="resumo-carga">' +
     '<div class="resumo-numero"><strong>' + stats.atribuidos + '</strong><span>trabalhos atribuídos</span></div>' +
     '<div class="resumo-numero"><strong>' + stats.avaliados + '</strong><span>avaliações concluídas</span></div>' +
@@ -7498,7 +7605,7 @@ function renderizarResumoAvaliadorUI(avaliador) {
     '</div>' +
     '<div class="resumo-legenda">Estado atual dos trabalhos atribuídos</div>' +
     '<div class="resumo-estados">' + estados.map(function (status) {
-      return '<span class="estado-contagem">' + escapeHtml(status) + ' <strong>' + (stats.estados[status] || 0) + '</strong></span>';
+      return '<span class="estado-contagem">' + escapeHtml(rotuloStatus(status)) + ' <strong>' + (stats.estados[status] || 0) + '</strong></span>';
     }).join('') + '</div>';
 
   box.classList.add('ativo');
@@ -7530,9 +7637,17 @@ function atualizarFiltroAvaliadoresPorEixo(preservarSelecao) {
   });
 
   sel.disabled = false;
+  if (!avaliadores.length) {
+    sel.innerHTML = '<option value="">Nenhum(a) avaliador(a) habilitado(a) neste eixo</option>';
+    if (lista) lista.innerHTML = '<div class="estado-vazio">Nenhum(a) avaliador(a) ativo(a) está habilitado(a) para o eixo <strong>' + escapeHtml(eixo) + '</strong>. Cadastre/edite um avaliador e marque este eixo para permitir a atribuição.</div>';
+    renderizarResumoAvaliadorUI(null);
+    atualizarContadorAtribuicoes();
+    return;
+  }
   sel.innerHTML = '<option value="">Selecione o(a) avaliador(a)...</option>' + avaliadores.map(function (u) {
     const stats = obterEstatisticasAvaliadorUI(u.email);
-    return '<option value="' + escapeHtml(u.email) + '">' + escapeHtml(u.nome) + ' — ' + stats.atribuidos + ' atribuídos · ' + stats.avaliados + ' avaliados</option>';
+    const eixosTxt = normalizarEixosAvaliador(u.eixos).join(', ');
+    return '<option value="' + escapeHtml(u.email) + '">' + escapeHtml(u.nome) + ' — ' + stats.atribuidos + ' atribuídos · ' + stats.avaliados + ' avaliados [' + escapeHtml(eixosTxt || 'sem eixo') + ']</option>';
   }).join('');
 
   if (valorAtual && avaliadores.some(function (u) { return String(u.email || '').trim().toLowerCase() === valorAtual; })) {
@@ -7560,7 +7675,7 @@ function renderizarListaAtribuicoesPorAvaliador() {
   }
 
   if (!email) {
-    lista.innerHTML = '<div class="estado-vazio">Agora selecione um(a) avaliador(a) cadastrado(a) neste eixo.</div>';
+    lista.innerHTML = '<div class="estado-vazio">Agora selecione um(a) avaliador(a) cadastrado(a) neste eixo. Somente avaliadores com o eixo <strong>' + escapeHtml(eixo) + '</strong> habilitado aparecem na lista.</div>';
     renderizarResumoAvaliadorUI(null);
     atualizarContadorAtribuicoes();
     return;
@@ -7887,6 +8002,7 @@ async function carregarUsuarios() {
 }
 
 function renderizarUsuarios() {
+  preencherEixosUI();
 
   const tbody = $('tbody-usuarios');
   if (!tbody) return;
@@ -7898,8 +8014,9 @@ function renderizarUsuarios() {
       '<td>' + escapeHtml(email) + '</td>' +
       '<td>' + escapeHtml(u.papel || '') + '</td>' +
       '<td class="table-eixos">' + escapeHtml(u.eixos || '') + '</td>' +
-      '<td>' + badgeStatus(u.ativo ? 'Aprovado' : 'Reprovado') + '</td>' +
+      '<td>' + (u.ativo ? '<span class="badge" data-tone="success">' + icone('checkCirculo') + ' Ativo</span>' : '<span class="badge" data-tone="danger">' + icone('fechar') + ' Inativo</span>') + '</td>' +
       '<td><div class="acoes-linha">' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-acao="editar-usuario" data-email="' + escapeHtml(email) + '">editar</button>' +
       '<button type="button" class="btn btn-secondary btn-sm" data-acao="redefinir-senha" data-email="' + escapeHtml(email) + '">redefinir senha</button>' +
       (u.ativo ? '<button type="button" class="btn btn-secondary btn-sm" data-acao="desativar-usuario" data-email="' + escapeHtml(email) + '">desativar</button>' : '') +
       '</div></td></tr>';
@@ -8417,6 +8534,12 @@ function ligarEventos() {
         removerCriterioUI(Number(alvo.dataset.index));
         break;
 
+      case 'editar-usuario':
+        iniciarEdicaoUsuarioUI(alvo.dataset.email || '');
+        break;
+      case 'cancelar-edicao-usuario':
+        cancelarEdicaoUsuarioUI();
+        break;
       case 'redefinir-senha':
         executarComBotao(alvo, function () { return redefinirSenhaUI(alvo.dataset.email || ''); });
         break;
@@ -8515,6 +8638,53 @@ function removerCriterioUI(indice) {
   renderizarEditorCriterios(false);
 }
 
+function iniciarEdicaoUsuarioUI(email) {
+  const alvo = (STATE.usuarios || []).find(function (u) { return String(u.email || '').toLowerCase() === String(email || '').toLowerCase(); });
+  if (!alvo) return;
+  STATE.usuarioEmEdicao = String(alvo.email || '');
+  preencherEixosUI();
+  const nome = $('usuario-nome-input');
+  const emailEl = $('usuario-email-input');
+  const papel = $('usuario-papel-input');
+  if (nome) nome.value = alvo.nome || '';
+  if (emailEl) { emailEl.value = alvo.email || ''; emailEl.disabled = true; }
+  if (papel) papel.value = alvo.papel || 'Avaliador';
+  const eixos = normalizarEixosAvaliador(alvo.eixos);
+  Array.prototype.forEach.call(document.querySelectorAll('#usuario-eixos-grupo input[type="checkbox"]'), function (c) {
+    c.checked = eixos.indexOf(c.value) !== -1 || eixos.some(function(e){ return String(e).toLowerCase()==='todos'; });
+  });
+  const btn = $('btn-add-usuario');
+  if (btn) btn.textContent = 'Salvar alterações do usuário';
+  let cancelar = $('btn-cancelar-edicao-usuario');
+  if (!cancelar && btn && btn.parentNode) {
+    cancelar = document.createElement('button');
+    cancelar.type = 'button';
+    cancelar.className = 'btn btn-secondary btn-auto';
+    cancelar.id = 'btn-cancelar-edicao-usuario';
+    cancelar.dataset.acao = 'cancelar-edicao-usuario';
+    cancelar.textContent = 'Cancelar edição';
+    cancelar.style.marginLeft = '0.5rem';
+    btn.parentNode.appendChild(cancelar);
+  }
+  mostrarMensagem('usuario-mensagem', 'sucesso', 'Editando usuário ' + (alvo.nome || alvo.email) + '. Ajuste os eixos e clique em "Salvar alterações do usuário".');
+  const form = $('form-usuario');
+  if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cancelarEdicaoUsuarioUI() {
+  STATE.usuarioEmEdicao = null;
+  const form = $('form-usuario');
+  if (form) form.reset();
+  const emailEl = $('usuario-email-input');
+  if (emailEl) emailEl.disabled = false;
+  preencherEixosUI();
+  const btn = $('btn-add-usuario');
+  if (btn) btn.textContent = 'Adicionar e enviar senha por e-mail';
+  const cancelar = $('btn-cancelar-edicao-usuario');
+  if (cancelar) cancelar.remove();
+  limparMensagem('usuario-mensagem');
+}
+
 async function adicionarUsuarioUI(evento) {
 
   evento.preventDefault();
@@ -8522,23 +8692,27 @@ async function adicionarUsuarioUI(evento) {
   const nome = $('usuario-nome-input').value.trim();
   const email = $('usuario-email-input').value.trim();
   const papel = $('usuario-papel-input').value;
-  const eixos = Array.prototype.map.call(document.querySelectorAll('#secao-avaliadores .checkbox-item input:checked'), function (c) { return c.value; });
+  const eixos = Array.prototype.map.call(document.querySelectorAll('#usuario-eixos-grupo input[type="checkbox"]:checked, #secao-avaliadores .checkbox-item input:checked'), function (c) { return c.value; }).filter(function(v,i,a){ return a.indexOf(v)===i; });
 
   const btn = $('btn-add-usuario');
   limparMensagem('usuario-mensagem');
   btn.disabled = true;
 
   try {
-    const resposta = await chamar('adicionarUsuario', { dados: { nome: nome, email: email, papel: papel, eixos: eixos } });
+    const editando = String(STATE.usuarioEmEdicao || '').trim();
+    const resposta = editando
+      ? await chamar('editarUsuario', { emailAlvo: editando, dados: { nome: nome, papel: papel, eixos: eixos } })
+      : await chamar('adicionarUsuario', { dados: { nome: nome, email: email, papel: papel, eixos: eixos } });
 
     if (!resposta || !resposta.sucesso) {
-      mostrarMensagem('usuario-mensagem', 'erro', (resposta && resposta.erro) || 'Não foi possível adicionar o usuário.');
+      mostrarMensagem('usuario-mensagem', 'erro', (resposta && resposta.erro) || (editando ? 'Não foi possível salvar as alterações do usuário.' : 'Não foi possível adicionar o usuário.'));
       return;
     }
 
     aplicarPacote(resposta);
-    mostrarMensagem('usuario-mensagem', 'sucesso', resposta.mensagem || 'Usuário adicionado! A senha foi enviada por e-mail (lembre de avisar para checar o spam).');
+    mostrarMensagem('usuario-mensagem', 'sucesso', resposta.mensagem || (editando ? 'Usuário atualizado com sucesso.' : 'Usuário adicionado! A senha foi enviada por e-mail (lembre de avisar para checar o spam).'));
     $('form-usuario').reset();
+    if (editando) cancelarEdicaoUsuarioUI();
     renderizarUsuarios();
 
   } catch (erro) {
