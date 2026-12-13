@@ -3658,13 +3658,14 @@
   .campo-label-row label { margin-bottom:0; }
 
   .resumo-avaliacao { display:grid; gap:0.75rem; }
-  .resumo-avaliacao-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.75rem; }
-  .resumo-avaliacao-item { padding:0.75rem 0.85rem; border:1px solid var(--cor-areia-300); border-radius:var(--raio-md); background:var(--cor-areia-50); }
+  .resumo-avaliacao-grid { display:grid; grid-template-columns:1fr; gap:0.75rem; }
+  .resumo-avaliacao-item { padding:0.75rem 0.85rem; border:1px solid var(--cor-areia-300); border-radius:var(--raio-md); background:var(--cor-areia-50); min-width:0; overflow:hidden; }
   .resumo-avaliacao-item .rotulo { display:block; font-size:0.66rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--cor-texto-fraco); margin-bottom:0.2rem; }
-  .resumo-avaliacao-item .valor { font-size:0.88rem; color:var(--cor-carvao-800); line-height:1.5; }
-  .resumo-avaliacao-parecer { padding:0.85rem; border:1px solid var(--cor-areia-300); border-radius:var(--raio-md); background:#fff; }
+  .resumo-avaliacao-item .valor { font-size:0.88rem; color:var(--cor-carvao-800); line-height:1.5; overflow-wrap:anywhere; word-break:break-word; min-width:0; }
+  .resumo-avaliacao-item .valor .badge { max-width:100%; white-space:normal; height:auto; min-height:28px; padding:0.35rem 0.65rem; line-height:1.35; align-items:flex-start; }
+  .resumo-avaliacao-parecer { padding:0.85rem; border:1px solid var(--cor-areia-300); border-radius:var(--raio-md); background:#fff; min-width:0; overflow:hidden; }
   .resumo-avaliacao-parecer .rotulo { display:block; font-size:0.66rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--cor-texto-fraco); margin-bottom:0.35rem; }
-  .resumo-avaliacao-parecer .valor { font-size:0.84rem; color:var(--cor-carvao-700); line-height:1.65; white-space:pre-wrap; }
+  .resumo-avaliacao-parecer .valor { font-size:0.84rem; color:var(--cor-carvao-700); line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; }
   .resumo-avaliacao-acoes { display:flex; gap:0.5rem; flex-wrap:wrap; }
 
   .painel-rodape-fixo { position:sticky; bottom:0; margin-top:1rem; padding:0.85rem 0 0; background:linear-gradient(to top, var(--cor-areia-100) 72%, rgba(246,244,241,0)); }
@@ -4552,7 +4553,7 @@
 // =============================================================
 
 // URL do deploy (.../exec) do backend FPBAVALIA1.gs
-const API_URL = 'https://script.google.com/macros/s/AKfycbwA44AYIwdajrPwqmyFXIR88WUyM4G_wH9BfZSAdRxXg6s-G8qP54XNhk4Gd7R2G8zE1A/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwaW7cRretF-ayaKIOzqPFFjdr5VjbcoA3dVOHEPRlxfbNeXZCRX24u2hmD6kC2lpKCKQ/exec';
 
 const CHAVE_SESSAO = 'fpbf_avalia_livro_v2_sessao_admin';
 const PORTAL_PERFIL = 'admin'; // 'admin' | 'avaliador'
@@ -6943,6 +6944,7 @@ function aplicarPacote(pacote) {
   if (Array.isArray(pacote.criterios)) { STATE.criterios = pacote.criterios; }
   if (Array.isArray(pacote.eixos)) { STATE.eixos = pacote.eixos; }
   if (Array.isArray(pacote.usuarios)) STATE.usuarios = pacote.usuarios;
+  preencherEixosUI();
   if (pacote.config) STATE.config = pacote.config;
   if (pacote.fluxo) STATE.fluxo = normalizarFluxo(pacote.fluxo);
   if (Object.prototype.hasOwnProperty.call(pacote, 'modeloSubmissaoUrl')) STATE.modeloSubmissaoUrl = String(pacote.modeloSubmissaoUrl || '').trim();
@@ -7191,10 +7193,13 @@ function mostrarTutorialPrimeiroAcesso() { /* no-op */ }
 
 
 function obterEixosProjeto() {
-  const deEstado = Array.isArray(STATE.eixos) ? STATE.eixos.map(function (e) { return String(e || '').trim(); }).filter(Boolean) : [];
-  if (deEstado.length) return Array.from(new Set(deEstado));
-  const deSubmissoes = (STATE.submissoes || []).map(function (s) { return String(s.eixo || '').trim(); }).filter(Boolean);
-  return Array.from(new Set(deSubmissoes)).sort();
+  const set = {};
+  (Array.isArray(STATE.eixos) ? STATE.eixos : []).forEach(function (e) { const v = String(e || '').trim(); if (v) set[v] = true; });
+  (STATE.submissoes || []).forEach(function (s) { const v = String(s.eixo || '').trim(); if (v) set[v] = true; });
+  (STATE.usuarios || []).forEach(function (u) { normalizarEixosAvaliador(u.eixos).forEach(function (e) { const v = String(e || '').trim(); if (v && v.toLowerCase() !== 'todos') set[v] = true; }); });
+  const lista = Object.keys(set).filter(Boolean);
+  if (lista.length) return lista;
+  return ['Capítulos']; // fallback seguro (eixo padrão do projeto)
 }
 
 function preencherEixosUI() {
@@ -7364,7 +7369,7 @@ function renderizarListaAtribuicoesPorAvaliador() {
 
     return '<label class="atribuicao-item ' + classes + '">' +
       '<input type="checkbox" class="chk-atrib-lote" data-eixo="' + escapeHtml(s.eixo || '') + '" data-codigo="' + escapeHtml(s.codigo || '') + '"' + (bloqueado ? ' disabled' : '') + '>' +
-      '<div><strong>' + escapeHtml(s.codigo) + ' — ' + escapeHtml(s.titulo) + '</strong><div class="meta">' + escapeHtml(s.eixo) + ' · ' + escapeHtml(s.modalidade || 'Capítulo') + ' · ' + escapeHtml(s.status) + ' · Autores: ' + escapeHtml((s.autores || []).join('; ')) + '</div></div>' +
+      '<div><strong>' + escapeHtml(s.titulo || s.codigo) + '</strong><div class="meta"><span class="badge" data-tone="info">' + icone('alvo') + ' ' + escapeHtml(s.eixo || 'Sem eixo') + '</span> ' + escapeHtml((s.modalidade && s.modalidade !== s.eixo) ? (s.modalidade + ' · ') : '') + escapeHtml(rotuloStatus(s.status)) + ' · Autores: ' + escapeHtml((s.autores || []).join('; ')) + '</div></div>' +
       lateral +
       '</label>';
   }).join('') || '<div class="estado-vazio">Nenhum trabalho encontrado neste eixo.</div>';
