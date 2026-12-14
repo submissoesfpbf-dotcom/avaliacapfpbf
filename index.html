@@ -5830,8 +5830,14 @@ function workspaceMostraPreviewNoDocumento(ctx) {
 function renderizarWorkspace(d) {
   const ctx = obterContextoDetalhe(d);
   aplicarRascunhoAoWorkspace(d);
-  if (!STATE.workspace.versao) STATE.workspace.versao = urlSegura(d.linkVersao2) ? 'v2' : 'v1';
-  if (STATE.workspace.versao === 'v2' && !urlSegura(d.linkVersao2)) STATE.workspace.versao = 'v1';
+  const temV2 = !!urlSegura(d.linkVersao2);
+  // V2 é selecionada automaticamente quando existe (não deixa rascunho antigo forçar V1 na abertura/re-render).
+  if (temV2) {
+    if (STATE.workspace.versao !== 'v1' && STATE.workspace.versao !== 'v2') STATE.workspace.versao = 'v2';
+    if (STATE.workspace.versao !== 'v2' && STATE.workspace._versaoEscolhidaManualmente !== d.codigo) STATE.workspace.versao = 'v2';
+  } else {
+    STATE.workspace.versao = 'v1';
+  }
 
   return '<div class="workspace-shell" id="workspace-shell">'
     + montarWorkspaceTop(d, ctx)
@@ -5855,6 +5861,7 @@ function abrirDetalhe(eixo, codigo) {
     STATE.focoAnterior = document.activeElement;
     aplicarRascunhoAoWorkspace(sub);
     if (!STATE.workspace.envioConcluido || STATE.workspace.envioConcluido.codigo !== sub.codigo) STATE.workspace.envioConcluido = null;
+    STATE.workspace._versaoEscolhidaManualmente = '';
     if (urlSegura(sub.linkVersao2)) STATE.workspace.versao = 'v2';
     else STATE.workspace.versao = 'v1';
     renderizarPainelDetalhe(sub, { completo: true });
@@ -5897,6 +5904,7 @@ async function abrirDetalheRemoto(eixo, codigo) {
     STATE.workspace.preview = null;
     STATE.workspace.previewKey = '';
     STATE.workspace.previewErro = '';
+    STATE.workspace._versaoEscolhidaManualmente = '';
     if (urlSegura(detalhe.linkVersao2)) STATE.workspace.versao = 'v2'; else STATE.workspace.versao = 'v1';
     // default tab: avaliacao for assigned evaluator, resumo for commission
     const ctx = obterContextoDetalhe(detalhe);
@@ -6686,6 +6694,7 @@ function trocarMobilePane(pane) {
 
 function trocarVersaoDocumento(versao) {
   STATE.workspace.versao = versao;
+  if (STATE.detalhe) STATE.workspace._versaoEscolhidaManualmente = STATE.detalhe.codigo;
   if (!STATE.detalhe) return;
   const doc = $('workspace-pane-doc');
   if (doc) {
