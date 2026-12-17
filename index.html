@@ -3082,6 +3082,21 @@
     height: 16px;
   }
 
+  /* Avaliação: seção / critério Sim-Não */
+  .criterio-secao-avaliacao { margin: 1rem 0 0.5rem; padding: 0.7rem 0.85rem; border: 1px solid var(--cor-areia-300); border-left: 4px solid var(--cor-vinho-700); border-radius: var(--raio-md); background: linear-gradient(180deg, #fff, #faf8f5); color: var(--cor-vinho-900); display: flex; align-items: center; gap: 0.6rem; }
+  .criterio-secao-tag { display: inline-flex; align-items: center; padding: 0.15rem 0.45rem; border-radius: 999px; background: var(--cor-areia-100); border: 1px solid var(--cor-areia-300); color: var(--cor-texto-suave); font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; flex: none; }
+  .sim-nao-wrap { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.65rem; }
+  .sim-nao-opcao { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.7rem 1rem; border: 1.5px solid var(--cor-areia-300); border-radius: 12px; background: #fff; cursor: pointer; font-weight: 700; color: var(--cor-texto); min-width: 110px; justify-content: center; transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease; }
+  .sim-nao-opcao:hover { border-color: var(--cor-areia-400); box-shadow: var(--sombra-1); }
+  .sim-nao-opcao input { position: absolute; opacity: 0; pointer-events: none; }
+  .sim-nao-opcao.sim.ativa { border-color: #2e7d5b; background: #eff8f3; color: #1f5f45; box-shadow: 0 0 0 3px rgba(46,125,91,.08); }
+  .sim-nao-opcao.nao.ativa { border-color: #b45353; background: #fbf1f1; color: #8f2f2f; box-shadow: 0 0 0 3px rgba(180,83,83,.08); }
+  .correcao-wrap { margin-top: 0.85rem; padding: 0.85rem 0.9rem; border: 1px solid #ecd7d7; border-left: 4px solid #c46a6a; border-radius: 12px; background: #fff8f8; }
+  .correcao-label { display: block; margin-bottom: 0.4rem; font-size: 0.84rem; font-weight: 700; color: #8f2f2f; }
+  .correcao-textarea { width: 100%; min-height: 96px; resize: vertical; border: 1.5px solid #e6caca; border-radius: 10px; padding: 0.75rem 0.85rem; font: inherit; line-height: 1.5; background: #fff; color: var(--cor-texto); box-sizing: border-box; }
+  .correcao-textarea:focus { outline: none; border-color: #c46a6a; box-shadow: 0 0 0 3px rgba(196,106,106,.10); }
+  .correcao-wrap .campo-ajuda { margin-top: 0.45rem; color: #8a5a5a; }
+
   /* ---------- Guia do(a) avaliador(a) ---------- */
   .guia-hero {
     margin-bottom: var(--esp-5);
@@ -4090,7 +4105,7 @@
     </div>
     <div class="login-form-side">
   <div class="login-card">
-    <div class="login-eyebrow">FPBF Avalia · Editorial</div>
+    <div class="login-eyebrow">FPBF Avalia</div>
     <h1 id="login-titulo">Entrar no sistema</h1>
     <p class="sub" id="login-subtitulo">Acesso reservado à comissão editorial e aos pareceristas convidados.</p>
 
@@ -4467,7 +4482,7 @@
 // =============================================================
 
 // URL do deploy (.../exec) do backend FPBAVALIA1.gs
-const API_URL = 'https://script.google.com/macros/s/AKfycby494FEErBaf92PLiiEQIn9fwRYXCxA_F23KYpX8mRJlaK_YyHwx_R1LcoVoi5Gbi072A/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyqZm2_72NfdH2TIEroYLn7Vjvm0fn3fIYfkNzM9cTnv0jyJ3jdCw0Ib0pyS872v5_9zA/exec';
 
 const CHAVE_SESSAO = 'fpbf_avalia_livro_v2_sessao_avaliador';
 const PORTAL_PERFIL = 'avaliador'; // 'admin' | 'avaliador'
@@ -4974,21 +4989,66 @@ function limparRascunhoAvaliacao(codigo) {
   try { localStorage.removeItem(chaveRascunhoAvaliacao(codigo)); } catch (e) { /* ignora */ }
 }
 
+function tipoCriterio(c) {
+  const v = String((c && c.tipo) || '').trim().toLowerCase();
+  return (v === 'sim_nao' || v === 'sim/não' || v === 'sim-nao' || v === 'sim/nao') ? 'sim_nao' : 'escala';
+}
+function lerNotaSimNao(valor) {
+  if (valor && typeof valor === 'object') {
+    const v = String(valor.v || valor.valor || '').trim();
+    const vv = (v === 'Não' || v.toLowerCase() === 'nao' || v.toLowerCase() === 'não' || v.toLowerCase() === 'no') ? 'Não' : ((v === 'Sim' || v.toLowerCase() === 'sim' || v.toLowerCase() === 'yes') ? 'Sim' : '');
+    return { v: vv, correcao: String(valor.correcao || valor.correcaoTexto || valor.observacao || '').trim() };
+  }
+  const s = String(valor == null ? '' : valor).trim();
+  if (s === 'Sim' || s.toLowerCase() === 'sim') return { v: 'Sim', correcao: '' };
+  if (s === 'Não' || s.toLowerCase() === 'nao' || s.toLowerCase() === 'não') return { v: 'Não', correcao: '' };
+  return { v: '', correcao: '' };
+}
+function criterioRespondido(c, notas) {
+  const id = c && c.id;
+  if (!id || !notas) return false;
+  const v = notas[id];
+  if (tipoCriterio(c) === 'sim_nao') return lerNotaSimNao(v).v !== '';
+  return v !== undefined && v !== null && v !== '' && !isNaN(Number(v));
+}
+function valorNotaEscala(v) {
+  if (v && typeof v === 'object') return NaN;
+  if (v === '' || v === null || v === undefined) return NaN;
+  const n = Number(v);
+  return isNaN(n) ? NaN : n;
+}
+
 function coletarNotasFormulario() {
   const notas = {};
-  const inputs = document.querySelectorAll('.criterio-valor');
-  inputs.forEach(function (input) {
+  (STATE.criterios || []).forEach(function (c) {
+    if (tipoCriterio(c) === 'sim_nao') {
+      const marcado = document.querySelector('input[name="sn-' + CSS.escape(String(c.id)) + '"]:checked');
+      const v = marcado ? String(marcado.value || '') : '';
+      const correcaoEl = document.getElementById('correcao-' + c.id);
+      const correcao = correcaoEl ? String(correcaoEl.value || '').trim() : '';
+      if (v) notas[c.id] = { v: v, correcao: (v === 'Não' ? correcao : '') };
+      return;
+    }
+    const input = document.getElementById('nota-' + c.id);
+    if (!input) return;
     const raw = String(input.value || '').trim();
     if (raw === '') return;
     const n = Number(raw);
-    if (!isNaN(n)) notas[input.dataset.criterio] = n;
+    if (!isNaN(n)) notas[c.id] = n;
   });
   if (!Object.keys(notas).length && STATE.detalhe) {
     const r = lerRascunhoAvaliacao(STATE.detalhe.codigo) || {};
     const ctx = (typeof obterContextoDetalhe === 'function') ? obterContextoDetalhe(STATE.detalhe) : {};
     const base = (r.notas && typeof r.notas === 'object' && Object.keys(r.notas).length) ? r.notas : ((ctx.minhaAvaliacao && ctx.minhaAvaliacao.notas) || {});
-    Object.keys(base || {}).forEach(function (k) {
-      if (base[k] !== '' && base[k] !== null && base[k] !== undefined && !isNaN(Number(base[k]))) notas[k] = Number(base[k]);
+    (STATE.criterios || []).forEach(function (c) {
+      const v = base ? base[c.id] : undefined;
+      if (tipoCriterio(c) === 'sim_nao') {
+        const sn = lerNotaSimNao(v);
+        if (sn.v) notas[c.id] = sn;
+      } else {
+        const n = valorNotaEscala(v);
+        if (!isNaN(n)) notas[c.id] = n;
+      }
     });
   }
   return notas;
@@ -4998,9 +5058,23 @@ function notasParaRender(d, ctx) {
   const avaliacao = (ctx && ctx.minhaAvaliacao) || null;
   const notasIniciais = (r.notas && typeof r.notas === 'object') ? r.notas : ((avaliacao && avaliacao.notas) || {});
   const notas = {};
+  (STATE.criterios || []).forEach(function (c) {
+    const v = (notasIniciais || {})[c.id];
+    if (tipoCriterio(c) === 'sim_nao') {
+      const sn = lerNotaSimNao(v);
+      if (sn.v) notas[c.id] = sn;
+    } else {
+      const n = valorNotaEscala(v);
+      if (!isNaN(n)) notas[c.id] = n;
+    }
+  });
   Object.keys(notasIniciais || {}).forEach(function (k) {
+    if (notas[k] !== undefined) return;
     const v = notasIniciais[k];
-    if (v !== '' && v !== null && v !== undefined && !isNaN(Number(v))) notas[k] = Number(v);
+    const n = valorNotaEscala(v);
+    if (!isNaN(n)) { notas[k] = n; return; }
+    const sn = lerNotaSimNao(v);
+    if (sn.v && v && typeof v === 'object') notas[k] = sn;
   });
   return notas;
 }
@@ -5009,20 +5083,32 @@ function contarNotasAvaliadas(notasBase) {
   const notas = notasBase || coletarNotasFormulario();
   let avaliados = 0;
   (STATE.criterios || []).forEach(function (c) {
-    if (notas[c.id] !== undefined && notas[c.id] !== null && notas[c.id] !== '') avaliados++;
+    if (criterioRespondido(c, notas)) avaliados++;
   });
   return { avaliados: avaliados, total: total, faltam: Math.max(0, total - avaliados), notas: notas };
 }
 
 function calcularMediaNotas(notas) {
-  const valores = Object.keys(notas || {}).map(function (k) { return Number(notas[k]); }).filter(function (n) { return !isNaN(n); });
+  const valores = [];
+  (STATE.criterios || []).forEach(function (c) {
+    if (tipoCriterio(c) === 'sim_nao') return;
+    const n = valorNotaEscala((notas || {})[c.id]);
+    if (!isNaN(n)) valores.push(n);
+  });
+  if (!valores.length && !(STATE.criterios || []).length) {
+    Object.keys(notas || {}).forEach(function (k) { const n = valorNotaEscala(notas[k]); if (!isNaN(n)) valores.push(n); });
+  }
   if (!valores.length) return 0;
   return valores.reduce(function (a, b) { return a + b; }, 0) / valores.length;
 }
 
 function escalaMaxTotal() {
-  const maximos = (STATE.criterios || []).map(function (c) { return Math.max(1, Number(c.escalaMax) || 10); });
-  if (!maximos.length) return 10;
+  const maximos = [];
+  (STATE.criterios || []).forEach(function (c) {
+    if (tipoCriterio(c) === 'sim_nao') return;
+    maximos.push(Math.max(1, Number(c.escalaMax) || 10));
+  });
+  if (!maximos.length) return 0;
   return maximos.reduce(function (a, b) { return a + b; }, 0) / maximos.length;
 }
 
@@ -5393,10 +5479,43 @@ function montarStep1Avaliacao(d, ctx) {
   if (!STATE.criterios.length) {
     html += '<div class="eval-empty">Nenhum critério de avaliação configurado ainda. A comissão precisa definir os critérios.</div>';
   } else {
+    let secaoAtual = '';
     STATE.criterios.forEach(function (c) {
+      const secao = String(c.secao || '').trim();
+      if (secao && secao.toLowerCase() !== secaoAtual.toLowerCase()) {
+        secaoAtual = secao;
+        html += '<div class="criterio-secao-avaliacao"><span class="criterio-secao-tag">Seção</span><strong>' + escapeHtml(secao) + '</strong></div>';
+      } else if (!secao) {
+        secaoAtual = '';
+      }
+
+      if (tipoCriterio(c) === 'sim_nao') {
+        const sn = lerNotaSimNao((notasIniciais || {})[c.id]);
+        const nomeGrupo = 'sn-' + String(c.id);
+        const isNao = sn.v === 'Não';
+        const isSim = sn.v === 'Sim';
+        html += '<div class="criterio-card criterio-linha criterio-sim-nao" data-criterio-linha="' + escapeHtml(c.id) + '" data-tipo="sim_nao">'
+          + '<div class="criterio-topo">'
+          +   '<div class="criterio-cabecalho"><span class="criterio-nome">' + escapeHtml(c.nome) + '</span>' + (c.descricao ? '<p class="criterio-desc">' + escapeHtml(c.descricao) + '</p>' : '') + '</div>'
+          +   '<span class="criterio-valor-display">Resposta: <strong id="nota-display-' + escapeHtml(c.id) + '">' + (sn.v ? escapeHtml(sn.v) : '-') + '</strong></span>'
+          + '</div>'
+          + '<div class="sim-nao-wrap" role="radiogroup" aria-label="Resposta para ' + escapeHtml(c.nome) + '">'
+          +   '<label class="sim-nao-opcao sim ' + (isSim ? 'ativa' : '') + '"><input type="radio" name="' + escapeHtml(nomeGrupo) + '" value="Sim" data-acao="simnao" data-criterio="' + escapeHtml(c.id) + '"' + (isSim ? ' checked' : '') + '><span>Sim</span></label>'
+          +   '<label class="sim-nao-opcao nao ' + (isNao ? 'ativa' : '') + '"><input type="radio" name="' + escapeHtml(nomeGrupo) + '" value="Não" data-acao="simnao" data-criterio="' + escapeHtml(c.id) + '"' + (isNao ? ' checked' : '') + '><span>Não</span></label>'
+          + '</div>'
+          + '<div class="correcao-wrap" id="correcao-wrap-' + escapeHtml(c.id) + '"' + (isNao ? '' : ' style="display:none"') + '>'
+          +   '<label class="correcao-label" for="correcao-' + escapeHtml(c.id) + '">O que precisa ser corrigido?</label>'
+          +   '<textarea id="correcao-' + escapeHtml(c.id) + '" class="correcao-textarea" data-acao="correcao-simnao" data-criterio="' + escapeHtml(c.id) + '" placeholder="Descreva objetivamente o que precisa ser corrigido.">' + escapeHtml(sn.correcao || '') + '</textarea>'
+          +   '<div class="campo-ajuda">Este campo aparece porque a resposta foi "Não". Explique o que deve ser ajustado.</div>'
+          + '</div>'
+          + '</div>';
+        return;
+      }
+
       const max = Math.max(1, Math.min(20, Number(c.escalaMax) || 10));
-      const temValor = Object.prototype.hasOwnProperty.call(notasIniciais, c.id) && notasIniciais[c.id] !== '' && notasIniciais[c.id] !== null && notasIniciais[c.id] !== undefined;
-      const valorInicial = temValor ? Math.max(0, Math.min(max, Number(notasIniciais[c.id]))) : '';
+      const valorNum = valorNotaEscala((notasIniciais || {})[c.id]);
+      const temValor = !isNaN(valorNum);
+      const valorInicial = temValor ? Math.max(0, Math.min(max, Number(valorNum))) : '';
       const opcoes = Array.from({ length: max + 1 }, function (_, nota) {
         const ativa = temValor && Number(valorInicial) === nota;
         return '<button type="button" class="escala-opcao ' + (ativa ? 'ativa' : '') + '" data-acao="nota" data-criterio="' + escapeHtml(c.id) + '" data-nota="' + nota + '" aria-label="Nota ' + nota + ' de ' + max + ' para ' + escapeHtml(c.nome) + '" aria-pressed="' + (ativa ? 'true' : 'false') + '">' + nota + '</button>';
@@ -5404,9 +5523,9 @@ function montarStep1Avaliacao(d, ctx) {
       html += '<div class="criterio-card criterio-linha" data-criterio-linha="' + escapeHtml(c.id) + '">'
         + '<div class="criterio-topo">'
         +   '<div class="criterio-cabecalho"><span class="criterio-nome">' + escapeHtml(c.nome) + '</span>' + (c.descricao ? '<p class="criterio-desc">' + escapeHtml(c.descricao) + '</p>' : '') + '</div>'
-        +   '<span class="criterio-valor-display">Nota: <strong id="nota-display-' + escapeHtml(c.id) + '">' + (temValor ? escapeHtml(String(valorInicial)) : '—') + '</strong> / ' + max + '</span>'
+        +   '<span class="criterio-valor-display">Nota: <strong id="nota-display-' + escapeHtml(c.id) + '">' + (temValor ? escapeHtml(String(valorInicial)) : '-') + '</strong> / ' + max + '</span>'
         + '</div>'
-        + '<div class="escala-wrap"><div class="escala-label">0 = insuficiente · ' + max + ' = excelente</div>'
+        + '<div class="escala-wrap"><div class="escala-label">0 = insuficiente → ' + max + ' = excelente</div>'
         + '<div class="escala" role="radiogroup" aria-label="Nota para ' + escapeHtml(c.nome) + '">' + opcoes + '</div>'
         + '<input type="hidden" class="criterio-valor" id="nota-' + escapeHtml(c.id) + '" data-criterio="' + escapeHtml(c.id) + '" data-max="' + max + '" value="' + (temValor ? escapeHtml(String(valorInicial)) : '') + '"></div></div>';
     });
@@ -5492,7 +5611,7 @@ function montarStep3Avaliacao(d, ctx) {
   const notas = coletarNotasFormulario();
   const media = calcularMediaNotas(notas);
   const temNotas = Object.keys(notas).length > 0;
-  const resumoNotas = temNotas ? (media.toFixed(2).replace('.', ',') + ' / ' + escalaMaxTotal().toFixed(0)) : 'Sem notas';
+  const resumoNotas = temNotas ? (escalaMaxTotal() > 0 ? (media.toFixed(2).replace('.', ',') + ' / ' + escalaMaxTotal().toFixed(0)) : 'Respondido (Sim/Não)') : 'Sem notas';
   const parecerResumo = parecer ? escapeHtml(parecer.length > 220 ? (parecer.slice(0, 220) + '…') : parecer) : '<span class="texto-suave">Nenhum parecer informado.</span>';
 
   let consequenciaHtml = '';
@@ -5648,7 +5767,7 @@ function montarComissaoTab(d, ctx) {
 
   // Etapa 3 comissão
   const parecerResumo = parecerAtual ? escapeHtml(parecerAtual.length > 220 ? (parecerAtual.slice(0, 220) + '…') : parecerAtual) : '<span class="texto-suave">Nenhum parecer informado.</span>';
-  const mediaResumo = Object.keys(coletarNotasFormulario()).length ? (calcularMediaNotas(coletarNotasFormulario()).toFixed(2).replace('.', ',') + ' / ' + escalaMaxTotal().toFixed(0)) : 'Sem notas';
+  const _notasResumo = coletarNotasFormulario(); const mediaResumo = Object.keys(_notasResumo).length ? (escalaMaxTotal() > 0 ? (calcularMediaNotas(_notasResumo).toFixed(2).replace('.', ',') + ' / ' + escalaMaxTotal().toFixed(0)) : 'Respondido (Sim/Não)') : 'Sem notas';
   const mobileEmailAtivo = (STATE.workspace.mobileEtapa3 || 'email') === 'email';
   const modoMsg = (statusAtual === 'Duplicado' || statusAtual === 'Recebido')
     ? '<div class="alerta-inline alerta-info preview-aviso-modo">' + icone('info') + '<div>Ação administrativa: <strong>nenhum e-mail será enviado ao autor</strong> para Duplicado/Recebido.</div></div>'
@@ -6230,6 +6349,20 @@ function sincronizarIndicadorRascunho() {
     }
   });
 }
+function atualizarProgressoNotasUI() {
+  const info = contarNotasAvaliadas();
+  const prog = $('eval-progresso-notas');
+  if (prog) prog.innerHTML = '<strong>' + info.avaliados + '</strong> de <strong>' + info.total + '</strong> critérios avaliados';
+  const aviso = $('aviso-passo1');
+  if (aviso) {
+    if (info.total > 0 && info.faltam > 0) aviso.textContent = 'Faltam ' + info.faltam + ' critério' + (info.faltam === 1 ? '' : 's') + ' para continuar.';
+    else if (info.total > 0) aviso.textContent = 'Todos os critérios foram avaliados. Você pode continuar.';
+    else aviso.textContent = '';
+  }
+  const btn = $('btn-continuar-passo1');
+  if (btn) btn.disabled = (info.total > 0 && info.faltam > 0);
+}
+
 function atualizarMediaAtual() {
   // Atualiza média ao vivo (passo 1) e também o estado dos botões/contadores.
   const notas = coletarNotasFormulario();
@@ -6237,23 +6370,25 @@ function atualizarMediaAtual() {
 
   const el = $('media-atual');
   if (el) {
-    if (!vals.length) { el.textContent = '—'; }
+    const maxMedia = escalaMaxTotal();
+    if (!vals.length || !maxMedia) { el.textContent = '-'; }
     else {
       const media = calcularMediaNotas(notas);
-      el.textContent = media.toFixed(2).replace('.', ',') + ' / ' + escalaMaxTotal().toFixed(0);
+      el.textContent = media.toFixed(2).replace('.', ',') + ' / ' + maxMedia.toFixed(0);
     }
   }
 
   const mediaEl = $('media-atual-valor');
   if (mediaEl) {
-    const total = (STATE.criterios || []).length;
-    if (!vals.length || !total) { mediaEl.textContent = '—'; }
+    const maxMedia = escalaMaxTotal();
+    if (!vals.length || !maxMedia) { mediaEl.textContent = '-'; }
     else {
       const media = calcularMediaNotas(notas);
-      mediaEl.textContent = media.toFixed(2).replace('.', ',') + ' / ' + escalaMaxTotal().toFixed(0);
+      mediaEl.textContent = media.toFixed(2).replace('.', ',') + ' / ' + maxMedia.toFixed(0);
     }
   }
 
+  atualizarProgressoNotasUI();
   if (typeof atualizarEstadoBotoesAvaliacao === 'function') atualizarEstadoBotoesAvaliacao();
 }
 
@@ -8471,6 +8606,25 @@ function ligarEventos() {
         atualizarEstadoBotoesAvaliacao();
         break;
 
+      case 'simnao': {
+        const criterio = alvo.dataset.criterio;
+        const valor = String(alvo.value || '');
+        const wrap = document.getElementById('correcao-wrap-' + criterio);
+        if (wrap) wrap.style.display = (valor === 'Não' || valor === 'Nao' || valor === 'NAO') ? '' : 'none';
+        const disp = document.getElementById('nota-display-' + criterio);
+        if (disp) disp.textContent = valor || '-';
+        const grupo = alvo.closest('.sim-nao-wrap');
+        if (grupo) {
+          grupo.querySelectorAll('.sim-nao-opcao').forEach(function (l) {
+            const inp = l.querySelector('input');
+            l.classList.toggle('ativa', !!(inp && inp.checked));
+          });
+        }
+        atualizarMediaAtual();
+        agendarPersistenciaRascunho();
+        break;
+      }
+
       case 'salvar-avaliacao':
         executarComBotao(alvo, function () { return salvarAvaliacaoUI(alvo.dataset.eixo || '', alvo.dataset.codigo || ''); });
         break;
@@ -8620,7 +8774,7 @@ function ligarEventos() {
   document.addEventListener('input', function (evento) {
     const t = evento.target;
     if (!t) return;
-    if (t.id === 'textarea-parecer' || t.id === 'comentario-geral' || t.classList.contains('criterio-valor')) {
+    if (t.id === 'textarea-parecer' || t.id === 'comentario-geral' || t.classList.contains('criterio-valor') || (t.dataset && t.dataset.acao === 'correcao-simnao')) {
       agendarPersistenciaRascunho();
       if (t.id === 'textarea-parecer') {
         atualizarAlertaIncoerenciaUI();
@@ -8641,6 +8795,23 @@ function ligarEventos() {
       agendarPersistenciaRascunho();
       atualizarAlertaIncoerenciaUI();
       atualizarEstadoBotoesAvaliacao();
+    }
+    if (t.dataset && t.dataset.acao === 'simnao') {
+      const criterio = t.dataset.criterio;
+      const valor = String(t.value || '');
+      const wrap = document.getElementById('correcao-wrap-' + criterio);
+      if (wrap) wrap.style.display = (valor === 'Não' || valor === 'Nao' || valor === 'NAO') ? '' : 'none';
+      const disp = document.getElementById('nota-display-' + criterio);
+      if (disp) disp.textContent = valor || '-';
+      const grupo = t.closest('.sim-nao-wrap');
+      if (grupo) {
+        grupo.querySelectorAll('.sim-nao-opcao').forEach(function (l) {
+          const inp = l.querySelector('input');
+          l.classList.toggle('ativa', !!(inp && inp.checked));
+        });
+      }
+      atualizarMediaAtual();
+      agendarPersistenciaRascunho();
     }
     if (t.id === 'confirmacao-final' || t.id === 'confirmacao-correcao') {
       agendarPersistenciaRascunho();
