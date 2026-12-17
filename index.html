@@ -5431,7 +5431,7 @@ function obterRotuloPasso(n) {
   return n === 1 ? 'Dar notas' : (n === 2 ? 'Resultado e parecer' : 'Revisar e enviar');
 }
 function obterGuiaPasso(n, status) {
-  if (n === 1) return { fazer: 'Atribua uma nota para cada critério. As notas não vêm pré-selecionadas.', proximo: 'Próximo: escolher o resultado e escrever o parecer.' };
+  if (n === 1) return { fazer: 'Preencha todos os critérios de avaliação, atribuindo notas ou selecionando ‘Sim’ ou ‘Não’, conforme solicitado.', proximo: 'escolher o resultado e escrever o parecer.' };
   if (n === 2) return { fazer: 'Escolha o resultado e escreva o parecer que o autor vai receber (quando houver publicação).', proximo: 'Próximo: revisar a prévia real do e-mail e confirmar o envio.' };
   const s = String(status || '').trim();
   const prox = (s === 'Aprovado' || s === 'Reprovado') ? 'confirmar e concluir (resultado final).' : (s === 'Correção solicitada' ? 'Próximo: confirmar e solicitar nova versão ao autor.' : 'Próximo: revisar e confirmar a ação.');
