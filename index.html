@@ -5506,7 +5506,7 @@ function montarStep1Avaliacao(d, ctx) {
           + '<div class="correcao-wrap" id="correcao-wrap-' + escapeHtml(c.id) + '"' + (isNao ? '' : ' style="display:none"') + '>'
           +   '<label class="correcao-label" for="correcao-' + escapeHtml(c.id) + '">O que precisa ser corrigido?</label>'
           +   '<textarea id="correcao-' + escapeHtml(c.id) + '" class="correcao-textarea" data-acao="correcao-simnao" data-criterio="' + escapeHtml(c.id) + '" placeholder="Descreva objetivamente o que precisa ser corrigido.">' + escapeHtml(sn.correcao || '') + '</textarea>'
-          +   '<div class="campo-ajuda">Este campo aparece porque a resposta foi "Não". Explique o que deve ser ajustado.</div>'
+          +   '<div class="campo-ajuda"></div>'
           + '</div>'
           + '</div>';
         return;
