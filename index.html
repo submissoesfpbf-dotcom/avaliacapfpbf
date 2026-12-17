@@ -5474,7 +5474,7 @@ function montarStep1Avaliacao(d, ctx) {
   const notasIniciais = (r.notas && typeof r.notas === 'object') ? r.notas : ((avaliacao && avaliacao.notas) || {});
   let html = '<div class="step-pane ' + (STATE.workspace.passo === 1 ? 'ativa' : '') + '" data-passo="1">'
     + '<div class="painel-card"><h3>1. Critérios e notas</h3>'
-    + '<p class="secao-subtitulo">Dê uma nota para cada critério. Nenhuma nota vem pré-selecionada.</p>';
+    + '<p class="secao-subtitulo"></p>';
 
   if (!STATE.criterios.length) {
     html += '<div class="eval-empty">Nenhum critério de avaliação configurado ainda. A comissão precisa definir os critérios.</div>';
